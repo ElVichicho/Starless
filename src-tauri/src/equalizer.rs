@@ -83,20 +83,37 @@ pub fn load() -> Result<Settings, String> {
         .map_err(|_| "command_failed".into())
 }
 
-pub fn save(settings: Settings) -> Result<Settings, String> {
+/// Hand a new curve to the audio path without touching the disk.
+///
+/// A slider calls this on every step, so it has to be cheap: the filter bank is
+/// built outside the lock, and the lock is never held across I/O. The audio
+/// thread only ever `try_lock`s the store, so a long hold here would just delay
+/// the change, but `Processor::new` (a new deck) waits for it.
+pub fn apply(settings: &Settings) -> Result<(), String> {
     settings.validate()?;
+    let bank = Bank::new(settings);
     let mut stored = store().lock().map_err(|_| "command_failed".to_string())?;
-    write(&path()?, &settings)?;
-    // Publish only after persistence succeeds. Audio never waits on disk.
     let audio_changed =
         stored.settings.enabled != settings.enabled || stored.settings.gains != settings.gains;
     if audio_changed {
-        stored.bank = Bank::new(&settings);
+        stored.bank = bank;
     }
     stored.settings = settings.clone();
     if audio_changed {
         REVISION.fetch_add(1, Ordering::Release);
     }
+    Ok(())
+}
+
+/// Apply, then persist. The sound changes first: the disk goes after it, so an
+/// `fsync` never sits between the hand and what is heard.
+pub fn save(settings: Settings) -> Result<Settings, String> {
+    apply(&settings)?;
+    // Two writes share one temporary file; the frontend serializes them, and
+    // this keeps a second caller from interleaving with the first.
+    static WRITING: Mutex<()> = Mutex::new(());
+    let _writing = WRITING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    write(&path()?, &settings)?;
     Ok(settings)
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { StringKey } from "../lib/i18n";
 import {
+  applyEqualizerSettings,
   type EqualizerSettings,
   equalizerSettings,
   explain,
@@ -10,6 +11,9 @@ import {
 const FREQUENCIES = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 // Closing and reopening Settings must wait for writes from the previous panel.
 let pendingWrite = Promise.resolve();
+// How long a band has to stay still before it is written to disk. The sound
+// does not wait for it: every step reaches the audio as it happens.
+const PERSIST_DELAY_MS = 300;
 const PRESETS: { id: string; label: StringKey; gains: number[] }[] = [
   { id: "flat", label: "eqFlat", gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
   { id: "bass", label: "eqBass", gains: [6, 5, 3, 1, 0, 0, 0, 0, 0, 0] },
@@ -34,6 +38,7 @@ export function EqualizerPanel({
   const [saving, setSaving] = useState(false);
   const revision = useRef(0);
   const alive = useRef(true);
+  const persistTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
     alive.current = true;
     let cancelled = false;
@@ -57,10 +62,26 @@ export function EqualizerPanel({
     return () => {
       cancelled = true;
       alive.current = false;
+      // Closing Settings mid-drag must not lose the last position: the audio
+      // already has it, so the file has to get it too.
+      if (persistTimer.current !== undefined) {
+        window.clearTimeout(persistTimer.current);
+        persistTimer.current = undefined;
+        const last = current.current;
+        if (last) {
+          pendingWrite = pendingWrite.then(
+            () => setEqualizerSettings(last).then(() => undefined),
+            () => undefined,
+          );
+        }
+      }
     };
   }, []);
 
   const change = (next: EqualizerSettings) => {
+    // A discrete change saves the whole snapshot, pending slider steps included.
+    window.clearTimeout(persistTimer.current);
+    persistTimer.current = undefined;
     const request = ++revision.current;
     current.current = next;
     setSettings(next);
@@ -82,6 +103,25 @@ export function EqualizerPanel({
       .finally(() => {
         if (alive.current && request === revision.current) setSaving(false);
       });
+  };
+  // A slider step: heard now, written once the hand stops. Writing every step
+  // queued a full write and fsync per 0.5 dB, and the sound waited behind them.
+  const live = (next: EqualizerSettings) => {
+    // Bumping the revision keeps a save that is still in flight from painting
+    // an older snapshot over the band under the hand.
+    ++revision.current;
+    current.current = next;
+    setSettings(next);
+    setError(null);
+    applyEqualizerSettings(next).catch((error) => {
+      if (alive.current) setError(explain(error));
+    });
+    window.clearTimeout(persistTimer.current);
+    persistTimer.current = window.setTimeout(() => {
+      persistTimer.current = undefined;
+      const last = current.current;
+      if (last) change(last);
+    }, PERSIST_DELAY_MS);
   };
   const choose = (value: string) => {
     const state = current.current;
@@ -201,7 +241,7 @@ export function EqualizerPanel({
                 const gains = [...state.gains];
                 gains[index] = Number(event.target.value);
                 setSelected("");
-                change({ ...state, gains });
+                live({ ...state, gains });
               }}
             />
             <span className="tabular text-[11px] text-ink-muted">

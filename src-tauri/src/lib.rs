@@ -2066,12 +2066,26 @@ fn crossfade_seconds() -> u8 {
 
 #[tauri::command]
 async fn equalizer_settings() -> Result<equalizer::Settings, String> {
-    tauri::async_runtime::spawn_blocking(equalizer::load).await.map_err(|_| "command_failed".to_string())?
+    tauri::async_runtime::spawn_blocking(equalizer::load)
+        .await
+        .map_err(|_| "command_failed".to_string())?
+}
+
+/// What a slider calls on every step: the curve reaches the audio, not the disk.
+/// Sync on purpose, so the steps of one drag arrive in the order the hand made
+/// them; it builds ten filters and swaps them in, well under a millisecond.
+#[tauri::command]
+fn apply_equalizer_settings(settings: equalizer::Settings) -> Result<(), String> {
+    equalizer::apply(&settings)
 }
 
 #[tauri::command]
-async fn set_equalizer_settings(settings: equalizer::Settings) -> Result<equalizer::Settings, String> {
-    tauri::async_runtime::spawn_blocking(move || equalizer::save(settings)).await.map_err(|_| "command_failed".to_string())?
+async fn set_equalizer_settings(
+    settings: equalizer::Settings,
+) -> Result<equalizer::Settings, String> {
+    tauri::async_runtime::spawn_blocking(move || equalizer::save(settings))
+        .await
+        .map_err(|_| "command_failed".to_string())?
 }
 
 /// Remember it, and hand it to the audio thread: it applies from the next song.
@@ -2505,6 +2519,7 @@ pub fn run() {
             reset_customisation,
             crossfade_seconds,
             equalizer_settings,
+            apply_equalizer_settings,
             set_equalizer_settings,
             set_crossfade_seconds,
             record_play,

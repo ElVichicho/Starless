@@ -799,6 +799,11 @@ export function equalizerSettings(): Promise<EqualizerSettings> {
   return invoke("equalizer_settings");
 }
 
+/** Hear a curve without saving it: what a band calls on every step of a drag. */
+export function applyEqualizerSettings(settings: EqualizerSettings): Promise<void> {
+  return invoke("apply_equalizer_settings", { settings });
+}
+
 export function setEqualizerSettings(settings: EqualizerSettings): Promise<EqualizerSettings> {
   return invoke("set_equalizer_settings", { settings });
 }
