@@ -341,6 +341,8 @@ export default function App() {
       const focused = document.activeElement;
       if (
         focused instanceof HTMLElement &&
+        !focused.matches("input, textarea, select") &&
+        !focused.isContentEditable &&
         event.target instanceof Node &&
         focused.contains(event.target) &&
         focused.matches("button, a[href], [role='button'], [role='combobox'], [role='option']")
