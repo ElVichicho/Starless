@@ -7,6 +7,7 @@ import {
   explain,
   setEqualizerSettings,
 } from "../lib/spotify";
+import { Select } from "./Select";
 
 const FREQUENCIES = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 // Closing and reopening Settings must wait for writes from the previous panel.
@@ -177,31 +178,25 @@ export function EqualizerPanel({
       <p className="mt-1 text-[12.5px] text-ink-muted">{t.eqHint}</p>
       {soloist && <p className="mt-2 text-[12.5px] text-warn-ink">{t.eqSoloist}</p>}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <select
-          aria-label={t.eqPreset}
+        <Select
+          label={t.eqPreset}
           value={selected}
           disabled={!settings}
-          onChange={(event) => choose(event.target.value)}
-          className="h-9 min-w-0 flex-1 rounded-pill border border-white/8 bg-night px-3 text-[13px]"
-        >
-          <option value="">{t.eqCustom}</option>
-          <optgroup label={t.eqGeneral}>
-            {PRESETS.map((preset) => (
-              <option key={preset.id} value={`builtin:${preset.id}`}>
-                {t[preset.label]}
-              </option>
-            ))}
-          </optgroup>
-          {(settings?.presets.length ?? 0) > 0 && (
-            <optgroup label={t.eqSaved}>
-              {settings?.presets.map((preset) => (
-                <option key={preset.name} value={`user:${preset.name}`}>
-                  {preset.name}
-                </option>
-              ))}
-            </optgroup>
-          )}
-        </select>
+          onChange={choose}
+          options={[
+            { value: "", label: t.eqCustom },
+            ...PRESETS.map((preset) => ({
+              value: `builtin:${preset.id}`,
+              label: t[preset.label],
+              group: t.eqGeneral,
+            })),
+            ...(settings?.presets ?? []).map((preset) => ({
+              value: `user:${preset.name}`,
+              label: preset.name,
+              group: t.eqSaved,
+            })),
+          ]}
+        />
         {selected.startsWith("user:") && (
           <button
             type="button"
