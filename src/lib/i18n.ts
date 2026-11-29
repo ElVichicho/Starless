@@ -27,7 +27,7 @@ export const strings = {
     eqAcoustic: "Acústico",
     eqBand: "Banda de {hz} Hz",
     eqHeadroom:
-      "El nivel se compensa automáticamente para reducir la saturación al aumentar bandas.",
+      "Para reducir la saturación al subir bandas, el ecualizador baja el nivel general. Presets como Bass Boost pueden sonar más bajos; es normal y puedes ajustar el volumen.",
     eqName: "Nombre del perfil",
     eqSave: "Guardar perfil",
     eqDelete: "Eliminar perfil",
@@ -648,7 +648,8 @@ export const strings = {
     eqRock: "Rock",
     eqAcoustic: "Acoustic",
     eqBand: "{hz} Hz band",
-    eqHeadroom: "Output gain is compensated automatically to reduce clipping when boosting bands.",
+    eqHeadroom:
+      "Boosting bands lowers the overall output to reduce clipping. Presets such as Bass Boost may sound quieter; this is expected, and you can adjust the volume.",
     eqName: "Profile name",
     eqSave: "Save profile",
     eqDelete: "Delete profile",
