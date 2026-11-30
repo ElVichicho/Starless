@@ -15,6 +15,8 @@ Two constraints sharpen it, and both come from PRODUCT.md rather than from taste
 
 ## Shape
 
+The expanded library and desktop play queue can be resized horizontally from their inner edges (240–480px, capped by the viewport to preserve the content column). A guide follows the pointer while the content stays fixed; releasing applies the width once. Cancelling the drag keeps the previous width. The width is kept across restarts. The player bar remains full width. Resize separators also support arrow keys, Home and End.
+
 Three floating layers over a black ground lit by a grey bloom, and no more.
 
 | Layer | Role | Radius |
@@ -239,6 +241,16 @@ What that means concretely:
   because there is nothing to say. The inverted icon says the same thing, but only
   to somebody who knows what it means; two copies of the app on one machine used to
   look identical.
+
+## Music equalizer
+
+Audio settings place the EQ after quality, normalisation and crossfade. A single
+bordered settings card holds the enable control, preset picker, ten labelled
+vertical native ranges and the named-profile form. Five bands per row on narrow
+screens keep every control reachable. Gains are shown in dB and each range has
+an accessible frequency label. Profiles use names chosen by the person and live
+on this device. A pending save and an unsuccessful save are shown explicitly.
+Boosts receive automatic headroom compensation in the native audio path.
 
 ## Player bar geometry
 

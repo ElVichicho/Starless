@@ -2,7 +2,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   AudioLines,
-  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -123,8 +122,10 @@ import {
 } from "../lib/version";
 import { ConsentDialog, consentTitle } from "./ConsentDialog";
 import { DevPanel } from "./DevPanel";
+import { EqualizerPanel } from "./EqualizerPanel";
 import { Select } from "./Select";
 import { SmoothSlider } from "./SmoothSlider";
+import { Toggle } from "./Toggle";
 
 type SettingsPanelProps = {
   lang: Lang;
@@ -1197,6 +1198,7 @@ function Audio({
   t: Record<StringKey, string>;
   soloist?: SoloistSettings | null;
 }) {
+  const search = useSearch();
   const [crossfade, setCrossfade] = useState<number | null>(null);
 
   useEffect(() => {
@@ -1300,6 +1302,16 @@ function Audio({
           </span>
         </Row>
       </Group>
+
+      {matchesSearch(
+        search,
+        t.equalizer,
+        `${t.eqHint} ${t.eqBass} ${t.eqTreble} ${t.eqVocal} ${t.eqRock} ${t.eqAcoustic}`,
+      ) && (
+        <div className="setting-row">
+          <EqualizerPanel t={t} soloist={soloist !== null} />
+        </div>
+      )}
 
       {/*
         The history Home reads (`history.rs`). On this machine only, and the
@@ -2828,44 +2840,4 @@ function useBackendSetting<T>(
     void write(next).catch(() => {});
   };
   return [value, change];
-}
-
-/** Uncontrolled unless `checked` is passed: the audio and account rows are still placeholders. */
-function Toggle({
-  checked,
-  onChange,
-  label,
-}: {
-  checked?: boolean;
-  onChange?: (on: boolean) => void;
-  label?: string;
-} = {}) {
-  const [own, setOwn] = useState(false);
-  const on = checked ?? own;
-  return (
-    <motion.button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => {
-        setOwn(!on);
-        onChange?.(!on);
-      }}
-      whileTap={{ scale: 0.94 }}
-      transition={SPRING}
-      className={`relative h-6 w-11 rounded-pill transition-colors duration-200 ${
-        on ? "bg-accent" : "bg-white/14"
-      }`}
-    >
-      <motion.span
-        layout
-        transition={{ type: "spring", stiffness: 520, damping: 34 }}
-        className={`absolute top-1 size-4 rounded-pill bg-[#fff] shadow-sm ${on ? "right-1" : "left-1"}`}
-      />
-      {on && (
-        <Check className="pointer-events-none absolute top-1/2 left-1.5 size-3 -translate-y-1/2 text-on-accent" />
-      )}
-    </motion.button>
-  );
 }

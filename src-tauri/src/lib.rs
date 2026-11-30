@@ -16,6 +16,7 @@ mod beat;
 mod consent;
 mod crossfade;
 mod discord;
+mod equalizer;
 mod history;
 mod keycheck;
 mod keyprobe;
@@ -36,6 +37,8 @@ mod settings;
 mod soloist;
 mod spclient;
 mod startup;
+#[cfg(desktop)]
+mod window_state;
 #[cfg(desktop)]
 mod tray;
 /// A phone has no notification area: `tauri::tray` and `tauri::menu` do not
@@ -2063,6 +2066,43 @@ fn crossfade_seconds() -> u8 {
     settings::saved_crossfade_seconds()
 }
 
+#[tauri::command]
+async fn equalizer_settings() -> Result<equalizer::Settings, String> {
+    tauri::async_runtime::spawn_blocking(equalizer::load)
+        .await
+        .map_err(|_| "command_failed".to_string())?
+}
+
+/// What a slider calls on every step: the curve reaches the audio, not the disk.
+/// Sync on purpose, so the steps of one drag arrive in the order the hand made
+/// them; it builds ten filters and swaps them in, well under a millisecond.
+#[tauri::command]
+fn apply_equalizer_settings(settings: equalizer::Settings) -> Result<(), String> {
+    equalizer::apply(&settings)
+}
+
+#[tauri::command]
+async fn set_equalizer_settings(
+    settings: equalizer::Settings,
+) -> Result<equalizer::Settings, String> {
+    tauri::async_runtime::spawn_blocking(move || equalizer::save(settings))
+        .await
+        .map_err(|_| "command_failed".to_string())?
+}
+
+#[tauri::command]
+async fn ui_preferences() -> Result<Option<settings::UiPreferences>, String> {
+    tauri::async_runtime::spawn_blocking(settings::ui_preferences)
+        .await
+        .map_err(|_| "command_failed".into())
+}
+
+#[tauri::command]
+async fn set_ui_preferences(value: settings::UiPreferences) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || settings::save_ui_preferences(value))
+        .await
+        .map_err(|_| "command_failed".to_string())?
+}
 /// Remember it, and hand it to the audio thread: it applies from the next song.
 #[tauri::command]
 fn set_crossfade_seconds(seconds: u8) {
@@ -2253,6 +2293,8 @@ pub fn run() {
         // the app and the music stay. Alt+F4 and the button in the window's
         // own controls both arrive here, so both do the same thing.
         .on_window_event(|window, event| {
+            #[cfg(desktop)]
+            window_state::event(window, event);
             if let tauri::WindowEvent::CloseRequested { api, .. } = event
                 && window.label() == "main"
                 && settings::saved_close_to_tray()
@@ -2281,6 +2323,8 @@ pub fn run() {
             //
             // `RUST_LOG` still wins, e.g. `RUST_LOG=librespot=debug bun run app`.
             logging::init();
+            #[cfg(desktop)]
+            window_state::init(app.handle());
 
             // Order matters here, and it is the whole design. The marker from the
             // previous run is *moved aside* rather than overwritten, so the question
@@ -2493,6 +2537,11 @@ pub fn run() {
             set_surface_opacity,
             reset_customisation,
             crossfade_seconds,
+            equalizer_settings,
+            apply_equalizer_settings,
+            set_equalizer_settings,
+            ui_preferences,
+            set_ui_preferences,
             set_crossfade_seconds,
             record_play,
             home_stats,
@@ -2548,6 +2597,10 @@ pub fn run() {
     // `Exit`, not `ExitRequested`: the latter fires on the way in and can still be
     // prevented, so clearing the marker there would mark a crash as a clean exit.
     app.run(|_handle, event| {
+        #[cfg(desktop)]
+        if matches!(event, tauri::RunEvent::ExitRequested { .. }) {
+            window_state::flush(_handle);
+        }
         if matches!(event, tauri::RunEvent::Exit) {
             // Soloist is a process of ours: it does not outlive the app.
             soloist::stop(_handle);
