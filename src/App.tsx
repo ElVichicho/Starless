@@ -25,7 +25,7 @@ import { MobileLibrary } from "./components/MobileLibrary";
 import { type MobileTab, MobileTabBar } from "./components/MobileTabBar";
 import { NewPlaylistDialog } from "./components/NewPlaylistDialog";
 import { PanelResizeHandle } from "./components/PanelResizeHandle";
-import { PlayerBar, type RepeatMode } from "./components/PlayerBar";
+import { PlayerBar } from "./components/PlayerBar";
 import { PlaylistContextMenu } from "./components/PlaylistMenu";
 import { PlaylistScreen } from "./components/PlaylistScreen";
 import { QueuePanel } from "./components/QueuePanel";
@@ -36,10 +36,10 @@ import { TopBar } from "./components/TopBar";
 import { TrackList } from "./components/TrackList";
 import { UpdateAlert } from "./components/UpdateAlert";
 import { useBackRoot } from "./lib/back";
-import { type Lang, type StringKey, strings } from "./lib/i18n";
+import { type StringKey, strings } from "./lib/i18n";
 import { organisedPlaylists, useLibraryOrganisation } from "./lib/libraryOrganisation";
 import { SPRING } from "./lib/motion";
-import { PANEL_MAX, PANEL_MIN, savePanelWidths, storedPanelWidths } from "./lib/panelWidths";
+import { PANEL_MAX, PANEL_MIN } from "./lib/panelWidths";
 import {
   placeOfSong,
   queueWithAdded,
@@ -133,6 +133,7 @@ import {
   usePlaylists,
   usePlaylistTracks,
 } from "./lib/spotify";
+import { useUiPreference, useUiPreferenceError } from "./lib/uiPreferences";
 import { checkForUpdate, newerVersion, subscribeUpdate, updateState } from "./lib/updater";
 import { nowPlayingOf } from "./lib/usePlayerKeys";
 import { useSearch } from "./lib/useSearch";
@@ -337,20 +338,12 @@ const MOBILE = isMobile();
 export default function App() {
   const effect = useEffectsSettings();
   const background = useBackground();
-  const [lang, setLang] = useState<Lang>("es");
+  const [lang, setLang] = useUiPreference("language");
+  const preferenceError = useUiPreferenceError();
   const [active, setActive] = useState<StringKey>("navHome");
-  const [libraryOpen, setLibraryOpen] = useState(true);
-  const [libraryWidth, setLibraryWidth] = useState(() => storedPanelWidths().library);
-  const [queueWidth, setQueueWidth] = useState(() => storedPanelWidths().queue);
-  // Saved once the hand stops, not per pointer event: a drag fires dozens of
-  // widths a second and only the last one is the person's choice.
-  useEffect(() => {
-    const save = window.setTimeout(
-      () => savePanelWidths({ library: libraryWidth, queue: queueWidth }),
-      300,
-    );
-    return () => window.clearTimeout(save);
-  }, [libraryWidth, queueWidth]);
+  const [libraryOpen, setLibraryOpen] = useUiPreference("libraryOpen");
+  const [libraryWidth, setLibraryWidth] = useUiPreference("libraryWidth");
+  const [queueWidth, setQueueWidth] = useUiPreference("queueWidth");
   // Cap both columns against the same viewport so the content keeps breathing room.
   const [panelViewport, setPanelViewport] = useState(window.innerWidth);
   useEffect(() => {
@@ -366,7 +359,7 @@ export default function App() {
    * content has room. 72px of riel versus 240px of names: the playlist's artwork
    * already carries it, and the name is in the header over the list it opens.
    */
-  const [libraryCollapsed, setLibraryCollapsed] = useState(true);
+  const [libraryCollapsed, setLibraryCollapsed] = useUiPreference("libraryCollapsed");
   /**
    * Below this width the library is the riel, whatever was chosen.
    *
@@ -385,7 +378,10 @@ export default function App() {
    * had to change: it already survives navigation, and Escape, the X and the button
    * are the only ways out.
    */
-  const [queueOpen, setQueueOpen] = useState(!MOBILE);
+  const [preferredQueueOpen, setPreferredQueueOpen] = useUiPreference("queueOpen");
+  const [mobileQueueOpen, setMobileQueueOpen] = useState(false);
+  const queueOpen = MOBILE ? mobileQueueOpen : preferredQueueOpen;
+  const setQueueOpen = MOBILE ? setMobileQueueOpen : setPreferredQueueOpen;
   const [lyricsOpen, setLyricsOpen] = useState(false);
   /** The lyrics over the whole screen. Only means something while they are open. */
   const [cinema, setCinema] = useState(false);
@@ -829,8 +825,8 @@ export default function App() {
    * done — so putting these in Rust would mean teaching it a queue it does not
    * otherwise have any use for.
    */
-  const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState<RepeatMode>("off");
+  const [shuffle, setShuffle] = useUiPreference("shuffle");
+  const [repeat, setRepeat] = useUiPreference("repeat");
   const queryClient = useQueryClient();
   const t = strings[lang];
   setErrorLanguage(lang);
@@ -2203,7 +2199,7 @@ export default function App() {
     // **El orden nuevo deja la canción que suena adelante**, así que el lugar
     // en la cola también es el primero.
     moveTo(0);
-  }, [shuffle, queue, moveTo, setQueue]);
+  }, [shuffle, queue, moveTo, setQueue, setShuffle]);
 
   /**
    * Ask once at startup whether there is a newer Star Music.
@@ -2776,7 +2772,7 @@ export default function App() {
 
   const onCycleRepeat = useCallback(() => {
     setRepeat((mode) => (mode === "off" ? "all" : mode === "all" ? "one" : "off"));
-  }, []);
+  }, [setRepeat]);
 
   /**
    * Escape backs out of whatever is open.
@@ -2795,7 +2791,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [settingsOpen, queueOpen, libraryOpen]);
+  }, [settingsOpen, queueOpen, libraryOpen, setQueueOpen, setLibraryOpen]);
 
   /**
    * Which main surface is on, and only one of them draws a heading.
@@ -3155,6 +3151,14 @@ export default function App() {
 
   return (
     <div className="relative h-full overflow-hidden bg-ground">
+      {preferenceError && (
+        <p
+          role="alert"
+          className="fixed top-20 left-5 z-50 rounded-card bg-night px-4 py-2 text-[13px] text-warn-ink"
+        >
+          {explain(preferenceError)}
+        </p>
+      )}
       {/*
         Bloom, in frost only: light on black, like the landing's chrome, so the
         glass has something to show through without bringing hue back.

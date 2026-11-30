@@ -413,10 +413,8 @@ function NowPlaying({ track, piece }: { track: Track; piece: number }) {
       <div className="flex items-center gap-3 rounded-[14px] bg-white/6 px-2 py-2">
         <span className="relative size-11 shrink-0 rounded-[10px]">
           <Cover track={track} className="absolute inset-0 size-full rounded-[10px]" />
-          {/* The same reserved coral that marks the sounding row in the track
-              list. One meaning, one colour, everywhere. */}
           <motion.span
-            className="absolute bottom-1.5 left-1.5 size-2 rounded-pill bg-live shadow-sm shadow-black/50"
+            className="absolute bottom-1.5 left-1.5 size-2 rounded-pill bg-accent shadow-sm shadow-black/50"
             animate={{ scale: [1, 1.35, 1] }}
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           />

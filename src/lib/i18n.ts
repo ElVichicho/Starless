@@ -1219,6 +1219,10 @@ const errorsEs = {
   bad_response: "Spotify respondió algo que no entendemos.",
   token_refresh_failed: "No se pudo renovar la sesión. Vuelve a entrar.",
   command_failed: "La operación falló.",
+  preferences_save_failed:
+    "No se pudieron guardar tus preferencias. Revisa el espacio y los permisos del equipo.",
+  preferences_load_failed:
+    "No se pudieron recuperar tus preferencias. Se conservaron los ajustes de esta ventana.",
   session_busy: "La sesión está ocupada. Inténtalo de nuevo.",
   image_too_large: "Esa imagen pesa más de 25 MB. Prueba con una más liviana.",
   image_unsupported:
@@ -1335,6 +1339,10 @@ export const errors: Record<Lang, Record<keyof typeof errorsEs, string>> = {
     bad_response: "Spotify sent back something we don't understand.",
     token_refresh_failed: "Couldn't renew the session. Sign in again.",
     command_failed: "The operation failed.",
+    preferences_save_failed:
+      "Your preferences could not be saved. Check disk space and permissions.",
+    preferences_load_failed:
+      "Your preferences could not be restored. This window's settings were kept.",
     session_busy: "The session is busy. Try again.",
     image_too_large: "That picture is over 25 MB. Try a lighter one.",
     image_unsupported: "That file isn't a picture we can use. Try PNG, JPEG, WebP or GIF.",
