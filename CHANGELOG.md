@@ -46,6 +46,7 @@ and Star Music adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - La biblioteca contraída ya no reserva espacio para el botón de reproducción. / The collapsed library no longer reserves space for the playback button.
 - Escape conserva abiertas la biblioteca y la cola de reproducción. / Escape keeps the library and play queue open.
 - El icono de volumen silenciado usa el color de acento elegido. / The muted volume icon uses the selected accent color.
+- Los botones y las canciones sueltan el foco después de un clic, para que Espacio controle la reproducción en vez de volver a activar lo último pulsado. Los campos de texto y la navegación con teclado conservan el foco. / Buttons and songs release focus after a pointer click, so Space controls playback instead of reactivating the last clicked control. Text fields and keyboard navigation retain focus.
 
 - **Desde una beta, la release final se ofrece como actualización y no como volver atrás.** La comparación de versiones leía `0.7.0-beta.5` como más nueva que `0.7.0`, así que Ajustes decía «Volver a la 0.7.0» a quien estaba avanzando hacia ella. Ahora una beta es anterior a su release, y el botón dice «Actualizar». / From a beta, the final release is offered as an update, not as going back. The version comparison read `0.7.0-beta.5` as newer than `0.7.0`, so Settings said "Go back to 0.7.0" to someone moving toward it. A beta now comes before its release, and the button says "Update".
 
