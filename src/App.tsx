@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ChevronLeft, Search, Settings } from "lucide-react";
+import { ChevronLeft, Search, Settings, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   useCallback,
@@ -340,6 +340,7 @@ export default function App() {
   const background = useBackground();
   const [lang, setLang] = useUiPreference("language");
   const preferenceError = useUiPreferenceError();
+  const [dismissedPreferenceError, setDismissedPreferenceError] = useState<string | null>(null);
   const [active, setActive] = useState<StringKey>("navHome");
   const [libraryOpen, setLibraryOpen] = useUiPreference("libraryOpen");
   const [libraryWidth, setLibraryWidth] = useUiPreference("libraryWidth");
@@ -3143,13 +3144,29 @@ export default function App() {
 
   return (
     <div className="relative h-full overflow-hidden bg-ground">
-      {preferenceError && (
-        <p
+      {/* The same pill as "report sent", in the same place: anchored over the
+          bar, so it follows the bar when it comes and goes. It can be closed,
+          because the next successful save may never come. */}
+      {preferenceError && preferenceError !== dismissedPreferenceError && (
+        <div
           role="alert"
-          className="fixed top-20 left-5 z-50 rounded-card bg-night px-4 py-2 text-[13px] text-warn-ink"
+          className={`pointer-events-auto absolute left-1/2 z-30 -translate-x-1/2 transition-[bottom] duration-[var(--dur-panel)] ease-[var(--ease-glass)] ${
+            barPresent ? "bottom-[136px]" : "bottom-5"
+          }`}
         >
-          {explain(preferenceError)}
-        </p>
+          <div className="glass-overlay flex items-center gap-2.5 rounded-pill py-2 pr-2 pl-4 text-[12.5px] font-medium text-warn-ink">
+            <span>{explain(preferenceError)}</span>
+            <button
+              type="button"
+              onClick={() => setDismissedPreferenceError(preferenceError)}
+              aria-label={t.close}
+              title={t.close}
+              className="grid size-6 place-items-center rounded-pill text-ink-muted transition-colors duration-200 hover:bg-white/10 hover:text-ink"
+            >
+              <X className="size-3.5" strokeWidth={2.25} />
+            </button>
+          </div>
+        </div>
       )}
       {/*
         Bloom, in frost only: light on black, like the landing's chrome, so the
