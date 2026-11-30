@@ -35,9 +35,12 @@ and Star Music adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 ### New / Nuevo
 
 - **La música tiene ecualizador.** En Ajustes → Audio, diez bandas de graves a agudos, presets como Bass Boost o Voces, y perfiles propios con el nombre que quieras. Se oye mientras mueves la banda y se guarda en este equipo, así que sigue ahí después de cerrar sesión. Al subir bandas, la app baja el volumen general para que el sonido no se sature. La voz del DJ no pasa por el ecualizador. / **Music has an equalizer.** In Settings → Audio, ten bands from bass to treble, presets like Bass Boost or Vocals, and profiles of your own under any name. You hear it while you move a band, and it is saved on this device, so it stays after you sign out. When you boost bands, the app lowers the overall level so the sound does not clip. The DJ's voice does not go through the equalizer.
-- **La ventana recuerda dónde la dejaste.** Se conserva su tamaño, monitor y estado maximizado al abrir de nuevo. Si desconectas esa pantalla, vuelve a una disponible. / **The window remembers where you left it.** Its size, monitor and maximized state are restored on startup. Disconnecting that screen moves it onto an available one.
 
 - **Puedes ajustar el ancho de la biblioteca y la cola.** Arrastra su borde interior, o usa las flechas con el borde enfocado. El ancho se recuerda al volver a abrir la app. / **You can resize the library and the queue.** Drag their inner edge, or use the arrow keys with the edge focused. The width is remembered when you open the app again.
+
+- **La app recuerda cómo la dejaste.** El idioma, el modo aleatorio, la repetición, la biblioteca y la cola —abiertas o cerradas, y su ancho— siguen igual después de reiniciar, y también después de cerrar sesión. La ventana vuelve con su tamaño, en su monitor y maximizada si lo estaba; si esa pantalla ya no está, aparece en una que sí. / **The app remembers how you left it.** Language, shuffle, repeat, the library and the queue —open or closed, and their width— stay the same after a restart, and after signing out too. The window comes back at its size, on its monitor and maximized if it was; if that screen is gone, it shows up on one that is there.
+
+- **El estado de Discord lleva el ícono de Star Music.** Va en una esquina de la portada, y ocupa su lugar cuando la canción no tiene. / **The Discord status carries the Star Music icon.** It sits in a corner of the cover, and takes its place when the song has none.
 
 - **Puedes mostrar en Discord lo que suena, si lo permites.** En Ajustes → Cuenta → Conexiones, un interruptor abre un permiso que dice qué sale —título, artista, álbum, portada y por dónde va la canción—, a quién —la app de Discord de tu computadora y quien vea tu estado— y cuándo. Viene apagado, nada va a Star Music, y apagarlo borra el estado en el acto. Con la canción en pausa no se muestra nada. Por ahora, sólo en Windows. / You can show what's playing on Discord, if you allow it. In Settings → Account → Connections, a switch opens a permission that says what leaves —title, artist, album, cover and how far in the song is—, who gets it —the Discord app on your computer and anyone who sees your status— and when. It starts off, nothing goes to Star Music, and turning it off clears the status at once. Nothing shows while the song is paused. Windows only, for now.
 
@@ -45,16 +48,21 @@ and Star Music adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ### Fixed / Corregido
 
-- Discord actualiza pausa, reanudación y saltos sin la espera fija de cuatro segundos. Agrupa los saltos rápidos y descarta estados de carga y actividades repetidas para aprovechar el presupuesto de envíos. / Discord updates pause, resume and seeks without a fixed four-second wait. It groups rapid seeks and discards loading states and repeated activities to make better use of the publication budget.
-- La biblioteca contraída ya no reserva espacio para el botón de reproducción. / The collapsed library no longer reserves space for the playback button.
-- Escape conserva abiertas la biblioteca y la cola de reproducción. / Escape keeps the library and play queue open.
-- El icono de volumen silenciado usa el color de acento elegido. / The muted volume icon uses the selected accent color.
-- Los botones y las canciones sueltan el foco después de un clic, para que Espacio controle la reproducción en vez de volver a activar lo último pulsado. Los campos de texto y la navegación con teclado conservan el foco. / Buttons and songs release focus after a pointer click, so Space controls playback instead of reactivating the last clicked control. Text fields and keyboard navigation retain focus.
+- **Discord se entera al momento de una pausa o un salto.** Antes esperaba hasta cuatro segundos entre cambios, así que pausar o adelantar la canción tardaba en verse. Ahora sale enseguida, y una ráfaga de saltos se muestra como uno solo, en la posición final. / **Discord hears about a pause or a seek right away.** It used to wait up to four seconds between changes, so pausing or skipping ahead took a while to show. It now goes out at once, and a burst of seeks shows as one, at the final position.
 
-- El idioma, aleatorio, repetición y la disposición de la biblioteca y la cola se recuerdan entre reinicios. Los ajustes se guardan sin sobrescribir otros cambios simultáneos, y el punto de la canción actual usa el color elegido. / Language, shuffle, repeat and library/queue layout are remembered across restarts. Settings preserve concurrent changes, and the current-song dot uses the selected accent.
+- **Los controles deslizantes siguen al cursor exacto.** Al hacer clic o arrastrar, el pulgar del volumen y de los controles de Ajustes quedaba unos píxeles corrido. / **Sliders follow the pointer exactly.** Clicking or dragging left the thumb of the volume and of the sliders in Settings a few pixels off.
+
+- **Espacio pausa y reanuda aunque acabes de hacer clic en una canción.** La fila de la canción se quedaba con la tecla y la volvía a poner desde el principio. Enter sigue reproduciendo la canción enfocada. / **Space pauses and resumes even right after clicking a song.** The song's row kept the key and started the song over. Enter still plays the focused song.
+
+- **Escape ya no cierra la biblioteca ni la cola.** Sólo cierra Ajustes; los paneles que dejaste abiertos se quedan como están. / **Escape no longer closes the library or the queue.** It only closes Settings; the panels you left open stay as they are.
+
+- **La biblioteca contraída es sólo de portadas.** Ya no muestra el botón de reproducir debajo de cada una ni guarda su espacio: una playlist se abre con un clic. / **The collapsed library is covers only.** It no longer shows the play button under each one or keeps room for it: a playlist opens with a click.
+
+- **El ícono de silenciado usa tu color de acento.** / **The mute icon uses your accent colour.**
+
+- **Dos ajustes guardados a la vez ya no se pisan.** Cambiar el volumen y otra preferencia al mismo tiempo podía perder uno de los dos. / **Two settings saved at once no longer overwrite each other.** Changing the volume and another preference at the same time could lose one of them.
+
 - **Desde una beta, la release final se ofrece como actualización y no como volver atrás.** La comparación de versiones leía `0.7.0-beta.5` como más nueva que `0.7.0`, así que Ajustes decía «Volver a la 0.7.0» a quien estaba avanzando hacia ella. Ahora una beta es anterior a su release, y el botón dice «Actualizar». / From a beta, the final release is offered as an update, not as going back. The version comparison read `0.7.0-beta.5` as newer than `0.7.0`, so Settings said "Go back to 0.7.0" to someone moving toward it. A beta now comes before its release, and the button says "Update".
-
-- La actividad de Discord muestra el icono de Star Music junto a la portada y lo usa como imagen principal cuando falta una portada. / Discord activity shows the Star Music icon beside the album cover and uses it as the main image when a cover is missing.
 
 ## [0.7.0] - 2026-11-21
 
@@ -77,8 +85,6 @@ and Star Music adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - **El borde inferior del contenido vuelve a difuminarse.** Se veía un corte seco bajo la lista; ahora el fundido se mantiene dentro de la columna y tiene un piso opaco, con una prueba que lo vigila. / The content's bottom edge fades again. A hard cut showed under the list; the fade now stays inside the column and has an opaque floor, with a test guarding it.
 - **Abrir y cerrar paneles y menús usa un solo reloj.** Todos comparten las mismas duraciones y curvas, así que ya no se sienten a ritmos distintos. / Opening and closing panels and menus use one clock. They all share the same durations and curves, so they no longer feel out of step.
 - **El número de pista se esconde detrás del indicador de reproducción.** / The track number hides behind the playing indicator.
-
-- El control de volumen queda centrado bajo el cursor al arrastrarlo. / The volume thumb stays centred under the pointer while dragging.
 
 ## [0.7.0-beta.5] - 2026-11-21
 
