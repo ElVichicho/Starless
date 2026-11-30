@@ -112,7 +112,9 @@ pub fn save(settings: Settings) -> Result<Settings, String> {
     // Two writes share one temporary file; the frontend serializes them, and
     // this keeps a second caller from interleaving with the first.
     static WRITING: Mutex<()> = Mutex::new(());
-    let _writing = WRITING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let _writing = WRITING
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     write(&path()?, &settings)?;
     Ok(settings)
 }

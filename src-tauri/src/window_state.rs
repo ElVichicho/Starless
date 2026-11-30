@@ -1,7 +1,7 @@
 //! Desktop placement belongs to the machine, not the webview's storage origin.
 use std::{
     fs,
-    sync::{mpsc, Mutex},
+    sync::{Mutex, mpsc},
     time::Duration,
 };
 use tauri::{Manager, PhysicalPosition, PhysicalSize};
