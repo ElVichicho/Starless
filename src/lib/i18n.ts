@@ -77,6 +77,8 @@ export const strings = {
     navLibrary: "Tu biblioteca",
     collapseLibrary: "Contraer la biblioteca",
     expandLibrary: "Expandir la biblioteca",
+    resizeLibrary: "Cambiar ancho de la biblioteca",
+    resizeQueue: "Cambiar ancho de la cola",
     navSettings: "Ajustes",
     navSearch: "Buscar",
     tabLibrary: "Biblioteca",
@@ -695,6 +697,8 @@ export const strings = {
     navLibrary: "Your library",
     collapseLibrary: "Collapse the library",
     expandLibrary: "Expand the library",
+    resizeLibrary: "Resize library",
+    resizeQueue: "Resize play queue",
     navSettings: "Settings",
     navSearch: "Search",
     tabLibrary: "Library",
@@ -1262,6 +1266,10 @@ const errorsEs = {
   command_failed: "La operación falló.",
   eq_invalid:
     "Revisa las bandas y los nombres de tus perfiles de EQ. Los nombres deben ser únicos y tener entre 1 y 64 caracteres.",
+  preferences_save_failed:
+    "No se pudieron guardar tus preferencias. Revisa el espacio y los permisos del equipo.",
+  preferences_load_failed:
+    "No se pudieron recuperar tus preferencias. Se conservaron los ajustes de esta ventana.",
   session_busy: "La sesión está ocupada. Inténtalo de nuevo.",
   image_too_large: "Esa imagen pesa más de 25 MB. Prueba con una más liviana.",
   image_unsupported:
@@ -1380,6 +1388,10 @@ export const errors: Record<Lang, Record<keyof typeof errorsEs, string>> = {
     command_failed: "The operation failed.",
     eq_invalid:
       "Check the EQ bands and profile names. Names must be unique and contain 1 to 64 characters.",
+    preferences_save_failed:
+      "Your preferences could not be saved. Check disk space and permissions.",
+    preferences_load_failed:
+      "Your preferences could not be restored. This window's settings were kept.",
     session_busy: "The session is busy. Try again.",
     image_too_large: "That picture is over 25 MB. Try a lighter one.",
     image_unsupported: "That file isn't a picture we can use. Try PNG, JPEG, WebP or GIF.",

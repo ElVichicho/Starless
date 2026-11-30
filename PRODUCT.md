@@ -24,6 +24,8 @@ They are not looking for a different music service. They want the same one that 
 
 Star Music is an unofficial desktop client for Spotify Premium. It exists because the official client is slow and heavy, and because a desktop music player should open instantly and then get out of the way.
 
+On desktop, reopening restores the window's last size, position and maximized state on the same display layout. Placement stays on this machine and survives sign-out. If that display is disconnected, the window returns to a reachable area of an available screen; it never starts minimized.
+
 Success means: cold start under one second, a small memory footprint while playing, and an interface that feels designed rather than assembled. A user who installs Star Music and keeps using it daily has succeeded. A user who tries it once and returns to the official app has not.
 
 ## Positioning
@@ -118,6 +120,8 @@ which is explained in Audio settings when that account uses it. The DJ's spoken
 introductions retain their voice output.
 
 ### Library organisation stays local
+
+Language, shuffle/repeat modes and desktop panel visibility, expansion and widths are device preferences. They survive restart and sign-out in the local settings file. Restoring a playback mode never starts music or reconstructs another account's queue. A local cache preserves the latest choice if the window closes before its native save completes.
 
 Pinning and archiving playlists are per-account preferences on this device.
 Pins have their own saved order, independent of the library's chosen sort.

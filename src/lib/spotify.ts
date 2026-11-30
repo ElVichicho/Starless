@@ -10,6 +10,7 @@ import {
   type PlaylistPreference,
   pinnedIds,
 } from "./libraryOrganisationModel";
+import type { UiPreferences } from "./uiPreferencesModel";
 
 export async function libraryOrganisation(account: string): Promise<LibraryOrganisation> {
   if (hasBackend()) return invoke("library_organisation", { account });
@@ -808,6 +809,13 @@ export function setEqualizerSettings(settings: EqualizerSettings): Promise<Equal
   return invoke("set_equalizer_settings", { settings });
 }
 
+export function readUiPreferences(): Promise<UiPreferences | null> {
+  return invoke("ui_preferences");
+}
+
+export function saveUiPreferences(value: UiPreferences): Promise<void> {
+  return invoke("set_ui_preferences", { value });
+}
 function clampOpacity(value: number): number {
   return Math.min(SURFACE_OPACITY_MAX, Math.max(SURFACE_OPACITY_MIN, Math.round(value)));
 }

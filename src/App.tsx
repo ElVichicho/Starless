@@ -24,7 +24,8 @@ import { LyricsPanel } from "./components/LyricsPanel";
 import { MobileLibrary } from "./components/MobileLibrary";
 import { type MobileTab, MobileTabBar } from "./components/MobileTabBar";
 import { NewPlaylistDialog } from "./components/NewPlaylistDialog";
-import { PlayerBar, type RepeatMode } from "./components/PlayerBar";
+import { PanelResizeHandle } from "./components/PanelResizeHandle";
+import { PlayerBar } from "./components/PlayerBar";
 import { PlaylistContextMenu } from "./components/PlaylistMenu";
 import { PlaylistScreen } from "./components/PlaylistScreen";
 import { QueuePanel } from "./components/QueuePanel";
@@ -35,9 +36,10 @@ import { TopBar } from "./components/TopBar";
 import { TrackList } from "./components/TrackList";
 import { UpdateAlert } from "./components/UpdateAlert";
 import { useBackRoot } from "./lib/back";
-import { type Lang, type StringKey, strings } from "./lib/i18n";
+import { type StringKey, strings } from "./lib/i18n";
 import { organisedPlaylists, useLibraryOrganisation } from "./lib/libraryOrganisation";
 import { SPRING } from "./lib/motion";
+import { PANEL_MAX, PANEL_MIN } from "./lib/panelWidths";
 import {
   placeOfSong,
   queueWithAdded,
@@ -131,6 +133,7 @@ import {
   usePlaylists,
   usePlaylistTracks,
 } from "./lib/spotify";
+import { useUiPreference, useUiPreferenceError } from "./lib/uiPreferences";
 import { checkForUpdate, newerVersion, subscribeUpdate, updateState } from "./lib/updater";
 import { nowPlayingOf } from "./lib/usePlayerKeys";
 import { useSearch } from "./lib/useSearch";
@@ -335,15 +338,28 @@ const MOBILE = isMobile();
 export default function App() {
   const effect = useEffectsSettings();
   const background = useBackground();
-  const [lang, setLang] = useState<Lang>("es");
+  const [lang, setLang] = useUiPreference("language");
+  const preferenceError = useUiPreferenceError();
   const [active, setActive] = useState<StringKey>("navHome");
-  const [libraryOpen, setLibraryOpen] = useState(true);
+  const [libraryOpen, setLibraryOpen] = useUiPreference("libraryOpen");
+  const [libraryWidth, setLibraryWidth] = useUiPreference("libraryWidth");
+  const [queueWidth, setQueueWidth] = useUiPreference("queueWidth");
+  // Cap both columns against the same viewport so the content keeps breathing room.
+  const [panelViewport, setPanelViewport] = useState(window.innerWidth);
+  useEffect(() => {
+    const resize = () => setPanelViewport(window.innerWidth);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+  const panelMax = Math.max(PANEL_MIN, Math.min(PANEL_MAX, (panelViewport - 420) / 2));
+  const libraryPanelWidth = Math.min(libraryWidth, panelMax);
+  const queuePanelWidth = Math.min(queueWidth, panelMax);
   /**
    * The library is a strip of covers by default, and this is the whole reason the
    * content has room. 72px of riel versus 240px of names: the playlist's artwork
    * already carries it, and the name is in the header over the list it opens.
    */
-  const [libraryCollapsed, setLibraryCollapsed] = useState(true);
+  const [libraryCollapsed, setLibraryCollapsed] = useUiPreference("libraryCollapsed");
   /**
    * Below this width the library is the riel, whatever was chosen.
    *
@@ -362,7 +378,10 @@ export default function App() {
    * had to change: it already survives navigation, and the X and the button
    * are the only ways out.
    */
-  const [queueOpen, setQueueOpen] = useState(!MOBILE);
+  const [preferredQueueOpen, setPreferredQueueOpen] = useUiPreference("queueOpen");
+  const [mobileQueueOpen, setMobileQueueOpen] = useState(false);
+  const queueOpen = MOBILE ? mobileQueueOpen : preferredQueueOpen;
+  const setQueueOpen = MOBILE ? setMobileQueueOpen : setPreferredQueueOpen;
   const [lyricsOpen, setLyricsOpen] = useState(false);
   /** The lyrics over the whole screen. Only means something while they are open. */
   const [cinema, setCinema] = useState(false);
@@ -806,8 +825,8 @@ export default function App() {
    * done — so putting these in Rust would mean teaching it a queue it does not
    * otherwise have any use for.
    */
-  const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState<RepeatMode>("off");
+  const [shuffle, setShuffle] = useUiPreference("shuffle");
+  const [repeat, setRepeat] = useUiPreference("repeat");
   const queryClient = useQueryClient();
   const t = strings[lang];
   setErrorLanguage(lang);
@@ -2180,7 +2199,7 @@ export default function App() {
     // **El orden nuevo deja la canción que suena adelante**, así que el lugar
     // en la cola también es el primero.
     moveTo(0);
-  }, [shuffle, queue, moveTo, setQueue]);
+  }, [shuffle, queue, moveTo, setQueue, setShuffle]);
 
   /**
    * Ask once at startup whether there is a newer Star Music.
@@ -2753,7 +2772,7 @@ export default function App() {
 
   const onCycleRepeat = useCallback(() => {
     setRepeat((mode) => (mode === "off" ? "all" : mode === "all" ? "one" : "off"));
-  }, []);
+  }, [setRepeat]);
 
   /** Escape dismisses settings while preserving the user's docked panels. */
   useEffect(() => {
@@ -3124,6 +3143,14 @@ export default function App() {
 
   return (
     <div className="relative h-full overflow-hidden bg-ground">
+      {preferenceError && (
+        <p
+          role="alert"
+          className="fixed top-20 left-5 z-50 rounded-card bg-night px-4 py-2 text-[13px] text-warn-ink"
+        >
+          {explain(preferenceError)}
+        </p>
+      )}
       {/*
         Bloom, in frost only: light on black, like the landing's chrome, so the
         glass has something to show through without bringing hue back.
@@ -3172,6 +3199,7 @@ export default function App() {
         <AnimatePresence>
           {libraryOpen && !MOBILE && (
             <LibrarySidebar
+              width={libraryPanelWidth}
               t={t}
               account={account.data ?? null}
               playlists={orderedPlaylists}
@@ -3202,6 +3230,7 @@ export default function App() {
           {/* On the phone the queue lives in the full player, where the artwork was. */}
           {queueOpen && !MOBILE && (
             <QueuePanel
+              width={queuePanelWidth}
               t={t}
               playing={status?.trackId ? loadedTrack : null}
               upNext={upNext}
@@ -3219,6 +3248,26 @@ export default function App() {
           )}
         </AnimatePresence>
 
+        {!MOBILE && libraryOpen && !railOnly && (
+          <PanelResizeHandle
+            side="left"
+            width={libraryPanelWidth}
+            max={panelMax}
+            label={t.resizeLibrary}
+            bottom={barPresent ? 144 : 20}
+            onChange={setLibraryWidth}
+          />
+        )}
+        {!MOBILE && queueOpen && (
+          <PanelResizeHandle
+            side="right"
+            width={queuePanelWidth}
+            max={panelMax}
+            label={t.resizeQueue}
+            bottom={barPresent ? 144 : 20}
+            onChange={setQueueWidth}
+          />
+        )}
         {/*
             The jam, next to the queue and not instead of it.
 
@@ -3283,6 +3332,12 @@ export default function App() {
           style={{
             WebkitMaskImage: fade,
             maskImage: fade,
+            ...(!MOBILE
+              ? {
+                  left: libraryOpen ? (railOnly ? 112 : libraryPanelWidth + 40) : 36,
+                  right: queueOpen ? queuePanelWidth + 40 : 36,
+                }
+              : {}),
           }}
           // `pr-3` is the air between the shelf and the scrollbar. Chromium draws the
           // thumb inside the padding box, so padding on the right is exactly that
@@ -3596,8 +3651,8 @@ export default function App() {
           <EdgeFade
             below={moreBelow}
             barPresent={barPresent}
-            left={libraryOpen ? (railOnly ? 112 : 280) : 36}
-            right={queueOpen ? 280 : 36}
+            left={libraryOpen ? (railOnly ? 112 : libraryPanelWidth + 40) : 36}
+            right={queueOpen ? queuePanelWidth + 40 : 36}
             url={groundUrl}
             background={background}
             effect={effect}
