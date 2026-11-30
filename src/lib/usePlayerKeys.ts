@@ -132,8 +132,21 @@ export function usePlayerKeys(actions: PlayerActions) {
       if (e.key === "m" || e.key === "M") return run(a.toggleMute);
     };
 
+    // A native button presses on Space's *keyup*, not its keydown. Taking the
+    // keydown is not enough to keep the last clicked button from firing again
+    // under the toggle, so the keyup is ours too, wherever the keydown was.
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key !== " " || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (typing(e.target)) return;
+      e.preventDefault();
+    };
+
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
+    };
   }, []);
 
   useEffect(() => {

@@ -333,26 +333,6 @@ function useNarrowWindow(): boolean {
 const MOBILE = isMobile();
 
 export default function App() {
-  useEffect(() => {
-    const releasePointerFocus = (event: MouseEvent) => {
-      // A pointer click must not leave Space bound to the last clicked song or
-      // control. Keyboard activation keeps its focus; text fields keep editing.
-      if (event.detail === 0) return;
-      const focused = document.activeElement;
-      if (
-        focused instanceof HTMLElement &&
-        !focused.matches("input, textarea, select") &&
-        !focused.isContentEditable &&
-        event.target instanceof Node &&
-        focused.contains(event.target) &&
-        focused.matches("button, a[href], [role='button'], [role='combobox'], [role='option']")
-      )
-        focused.blur();
-    };
-    // Capture also reaches controls whose click handler stops propagation.
-    window.addEventListener("click", releasePointerFocus, true);
-    return () => window.removeEventListener("click", releasePointerFocus, true);
-  }, []);
   const effect = useEffectsSettings();
   const background = useBackground();
   const [lang, setLang] = useState<Lang>("es");
