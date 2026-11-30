@@ -955,6 +955,40 @@
   background-color: var(--color-ink);
 }
 
+/*
+ * The same recipe standing up, for the equalizer's bands. A band is a boost or a
+ * cut around 0 dB, so the fill runs from the centre to the thumb and not from the
+ * bottom: `--from` and `--to` are the two ends, as percentages from the bottom.
+ * `direction: rtl` is what puts the minimum at the bottom of a vertical range.
+ */
+.slider-vertical {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 16px;
+  height: 120px;
+}
+
+.slider-vertical::-webkit-slider-runnable-track {
+  width: 4px;
+  height: 100%;
+  background-image: linear-gradient(
+    to top,
+    rgb(var(--line-rgb) / 0.16) 0 var(--from, 50%),
+    var(--color-ink) var(--from, 50%) var(--to, 50%),
+    rgb(var(--line-rgb) / 0.16) var(--to, 50%) 100%
+  );
+}
+
+.slider-vertical::-webkit-slider-thumb {
+  margin-top: 0;
+  margin-left: -4px;
+}
+
+.slider-vertical::-moz-range-track {
+  width: 4px;
+  height: 100%;
+}
+
 @layer base {
   * {
     -webkit-font-smoothing: antialiased;

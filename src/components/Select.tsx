@@ -4,6 +4,17 @@ import { MenuItem, MenuPanel } from "./MenuPanel";
 
 export type SelectOption = { value: string; label: string; group?: string };
 
+/** Consecutive options that share a group, in order. */
+function runs(options: SelectOption[]): { group?: string; options: SelectOption[] }[] {
+  const out: { group?: string; options: SelectOption[] }[] = [];
+  for (const option of options) {
+    const last = out[out.length - 1];
+    if (last && last.group === option.group) last.options.push(option);
+    else out.push({ group: option.group, options: [option] });
+  }
+  return out;
+}
+
 type SelectProps = {
   /** The chosen value. Without it the control keeps one of its own. */
   value?: string;
@@ -85,14 +96,12 @@ export function Select({ value, defaultValue, onChange, options, label, disabled
         label={label ?? current?.label ?? ""}
         width={width}
       >
-        {options.map((option, index) => (
-          <div key={option.value}>
-            {option.group && option.group !== options[index - 1]?.group && (
-              <p className="px-3 pt-3 pb-1 text-[11px] font-medium text-ink-muted">
-                {option.group}
-              </p>
-            )}
+        {/* A run of options under one heading is a `group` named by it: a bare
+            heading between options is read as stray text inside the listbox. */}
+        {runs(options).map((run) => {
+          const items = run.options.map((option) => (
             <MenuItem
+              key={option.value}
               label={option.label}
               selected={option.value === chosen}
               icon={
@@ -102,8 +111,21 @@ export function Select({ value, defaultValue, onChange, options, label, disabled
               }
               onSelect={() => pick(option.value)}
             />
-          </div>
-        ))}
+          ));
+          if (!run.group) return items;
+          return (
+            // biome-ignore lint/a11y/useSemanticElements: a listbox groups its options with role="group"; a <fieldset> is a form control and has no place in one.
+            <div key={`group:${run.options[0]?.value}`} role="group" aria-label={run.group}>
+              <p
+                aria-hidden="true"
+                className="px-3 pt-3 pb-1 text-[11px] font-medium text-ink-muted"
+              >
+                {run.group}
+              </p>
+              {items}
+            </div>
+          );
+        })}
       </MenuPanel>
     </>
   );

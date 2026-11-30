@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { StringKey } from "../lib/i18n";
 import {
   applyEqualizerSettings,
@@ -8,6 +8,16 @@ import {
   setEqualizerSettings,
 } from "../lib/spotify";
 import { Select } from "./Select";
+import { Toggle } from "./Toggle";
+
+/** Where a band's fill starts and ends: from 0 dB, at the centre, to the thumb. */
+function bandFill(gain: number): CSSProperties {
+  const at = ((gain + 12) / 24) * 100;
+  return {
+    "--from": `${Math.min(50, at)}%`,
+    "--to": `${Math.max(50, at)}%`,
+  } as CSSProperties;
+}
 
 const FREQUENCIES = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 // Closing and reopening Settings must wait for writes from the previous panel.
@@ -162,18 +172,17 @@ export function EqualizerPanel({
     >
       <div className="flex items-center justify-between gap-4">
         <h3 className="text-[13.5px] font-semibold">{t.equalizer}</h3>
-        <label className="flex items-center gap-2 text-[12.5px] text-ink-muted">
-          {t.eqEnable}
-          <input
-            type="checkbox"
+        <span className="flex items-center gap-3 text-[12.5px] text-ink-muted">
+          <span aria-hidden="true">{t.eqEnable}</span>
+          <Toggle
             checked={settings?.enabled ?? false}
             disabled={!settings}
-            onChange={(event) => {
-              if (current.current) change({ ...current.current, enabled: event.target.checked });
+            label={t.eqEnable}
+            onChange={(on) => {
+              if (current.current) change({ ...current.current, enabled: on });
             }}
-            className="size-4 accent-accent"
           />
-        </label>
+        </span>
       </div>
       <p className="mt-1 text-[12.5px] text-ink-muted">{t.eqHint}</p>
       {soloist && <p className="mt-2 text-[12.5px] text-warn-ink">{t.eqSoloist}</p>}
@@ -223,13 +232,8 @@ export function EqualizerPanel({
               disabled={!settings}
               aria-label={t.eqBand.replace("{hz}", String(hz))}
               aria-valuetext={`${settings?.gains[index] ?? 0} dB`}
-              style={{
-                writingMode: "vertical-lr",
-                direction: "rtl",
-                height: 120,
-                width: 24,
-                accentColor: "var(--color-accent)",
-              }}
+              className="slider slider-vertical disabled:cursor-default"
+              style={bandFill(settings?.gains[index] ?? 0)}
               onChange={(event) => {
                 const state = current.current;
                 if (!state) return;
